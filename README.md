@@ -14,13 +14,14 @@ Projeto pessoal de portfólio, pensado a partir da rotina de um controlador de f
 
 ## Funcionalidades
 
+- **Torre de controle** (topo do Resumo): a frota numa cena 3D leve, desenhada em canvas. As bases são prédios (cada janela é um veículo: na rua, na oficina, sem faturar ou coberto por reserva) e cada oficina é um pátio com os veículos parados no seu formato (cesto duplo, cesto simples, picape, furgão, carro, moto) e a luz na cor da etapa. Alertas aparecem no próprio veículo, pranchas levam os translados pelas ruas, um toque no pátio aproxima a câmera e "Rever 30 dias" mostra o último mês acontecendo.
 - **Resumo (painel executivo)**: disponibilidade da frota com e sem reservas, veículos em manutenção, tempo médio até a entrega (oficina externa x oficina móvel), devoluções atrasadas, receita não faturada acumulada e prevista para o fechamento do mês, e a lista do que pede atenção hoje.
-- **Manutenção**: a planilha de controle dentro do sistema. Visão em linha do processo ou em tabela, ficha de cada veículo com o diário de observações, filtros e avisos prontos (previsão vencida, para de faturar amanhã, sem atualização há 3 dias, orçamento parado), colar linhas direto do Excel e exportar no mesmo formato da planilha.
+- **Manutenção**: a planilha de controle dentro do sistema. Visão em linha do processo ou em tabela, ficha de cada veículo com o diário de observações, filtros e avisos prontos (previsão vencida, para de faturar amanhã, sem atualização há 3 dias, orçamento parado), colar linhas direto do Excel e exportar no mesmo formato da planilha. O diário de cada veículo pode ser corrigido ou apagado por dia, e a nota cancelada sai das entregas e da receita não faturada.
 - **Alertas e aprovações** e **Boletim do dia**, com o texto pronto para enviar no WhatsApp.
 - **Etapas e translados**: quantos dias cada veículo ficou em cada etapa e quantas vezes passou por ela, lido automaticamente das observações (ex.: voltou do ensaio para a oficina). Jornada dos veículos em manutenção numa linha do tempo, busca de placa com todo o histórico de translados (inclusive de quem já saiu), rotas mais usadas e translados por semana.
-- **Sugestão de oficina**: mapa com bases e oficinas; compara o tempo de translado, a fila atual e o tempo que cada oficina costuma levar para liberar.
+- **Sugestão de oficina**: mapa com bases e oficinas; compara o tempo de translado, a fila atual e o tempo que cada oficina costuma levar para liberar, priorizando as mais perto. Dá para procurar uma oficina no mapa e cadastrar oficinas com endereço, serviços e veículos que atendem.
 - **Ensaios**: laudos por placa (elétrico, acústico e tacógrafo) e ensaios vencidos que podem ser feitos durante a parada.
-- **Custo da parada**: receita não faturada (diária de locação perdida) em tempo real com dias de carência configuráveis, desconto dos dias cobertos por reserva e previsão para o fechamento do mês.
+- **Custo da parada**: receita não faturada (diária de locação perdida) em tempo real com dias de carência configuráveis, desconto dos dias cobertos por reserva (reserva de um contrato não cobre o outro), oficina de cada veículo e previsão para o fechamento do mês.
 - **Previsão de atraso**: estimativa de saída de cada veículo pela curva de liberação de cada oficina (Kaplan-Meier) e pelo desvio das previsões anteriores.
 - **Ranking de oficinas**: nota de 0 a 100 que junta prazo, tempo real ÷ tempo esperado e retornos, ajustada pela complexidade de cada serviço.
 - **Histórico e comparativos**: qualquer período contra outro (entradas, entregas, tempo até a entrega, previsão cumprida, disponibilidade, reincidência e receita não faturada), com exportação em imagem e Excel.
@@ -28,6 +29,7 @@ Projeto pessoal de portfólio, pensado a partir da rotina de um controlador de f
 - **Nova entrada e chamado no WhatsApp**: colar a linha da planilha de translado preenche a ficha; o texto do chamado sai pronto para o WhatsApp.
 
 <p align="center">
+  <img src="docs/computador-torre.png" width="98%" alt="Torre de controle: bases como prédios e oficinas como pátios com os veículos">
   <img src="docs/computador-manutencao.png" width="49%" alt="Manutenção: linha do processo">
   <img src="docs/computador-etapas.png" width="49%" alt="Etapas do processo">
   <img src="docs/computador-translados.png" width="49%" alt="Jornada dos veículos e translados">
