@@ -1111,6 +1111,8 @@ body.hbg #torre .trti span{color:rgba(255,255,255,.86);text-shadow:0 1px 2px rgb
 #torre .trpop dd{margin:0;font-size:14px}
 #torre .trpop dd.r{color:#FF7A84;font-weight:700}
 #torre .trpop .trpf{margin:10px 0 0;color:#94BCBF;font-size:12.5px}
+#torre .trpop .trstc{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 0 10px}
+#torre .trpop .trh4{margin:12px 0 2px;font-size:13.5px;color:#fff}
 #torre .trpop .trpgo{margin:12px 0 0;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid rgba(140,215,220,.45);background:#1A5155;color:#fff;font:600 14px/1 "Segoe UI",system-ui,sans-serif;cursor:pointer;width:auto;box-shadow:none}
 #torre .trpop .trpgo:hover{background:#23666B}
 #torre .trchip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;white-space:nowrap}
@@ -3518,7 +3520,8 @@ function esOpen(r){const ro=RO(),nw=!r;if(nw){if(ro)return;r=Object.assign(newRo
 function esGoRow(r){const id=esId(r);TAB="controle";MV="e";ESOPEN=id;ESLIM=Math.max(ESLIM||0,9999);
  const vis=()=>document.querySelector(`#est [data-esl="${CSS.escape(id)}"]`);draw();
  if(!vis()){Object.keys(ESF).forEach(k=>ESF[k]=[]);ESQ="";if(r["STATUS 1"]=="ENTREGUE AO CLIENTE")ESF.s=["ENTREGUE AO CLIENTE"];draw()}
- setTimeout(()=>{const el=vis();if(!el)return;el.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>window.scrollBy({top:-150,behavior:"smooth"}),350);el.classList.add("eqnew");setTimeout(()=>el.classList.remove("eqnew"),2600)},60)}
+ setTimeout(()=>{const el=vis();if(!el)return;const go=b=>window.scrollTo({top:Math.max(0,el.getBoundingClientRect().top+scrollY-150),behavior:b});go("smooth");
+  setTimeout(()=>{const t=el.getBoundingClientRect().top;if(t<40||t>260)go("auto")},1000);el.classList.add("eqnew");setTimeout(()=>el.classList.remove("eqnew"),2600)},60)}
 function esNew(){if(RO())return;const T=TODAY(),dup=p=>MR.find(r=>npl(r.PLACA)==p&&esOpenRow(r));
  const m=esModal(`<div class="esmh"><span class="esmk">NOVA ENTRADA</span><h3>Digite a placa</h3><p>Modelo, número de ordem, categoria, base e contrato vêm da base de frota. Só se a placa não estiver lá você preenche.</p></div>
  <label class="eqpst">📥 Colar da planilha de translado <small>copie a linha da coluna J (protocolo) até a R (solicitação) e cole aqui: os campos se preenchem sozinhos</small><textarea rows="1" data-nps placeholder="Cole aqui (Ctrl+V)"></textarea></label>
@@ -5505,15 +5508,19 @@ let pop;
 function stInfo(q){const st=ST[q.k];return'<span class="trchip" style="--c:'+st.c+'">'+E_(st.n)+'</span>'}
 function openPop(ref,sx,sy){if(!S)return;popRef=ref;let ht='';const T=S.iso;
   const row=q=>'<li'+(pvOf(q)||q.k==='TR'?' class="lk" tabindex="0" role="button" data-v="'+E_(q.v.id)+'"':'')+'><b>'+E_(q.v.p)+'</b>'+stInfo(q)+'<span class="d'+(q.gl||q.late?' r':'')+'">'+(q.n!=null?'dia '+q.n:'')+'</span><span class="s">'+E_(q.tl)+' · '+E_(ref.k==='b'?q.o.n:(q.b?q.b.n:'sem base'))+' · '+(q.late?'devolução atrasada (previsão '+fdm(q.pv)+')':q.pv?'previsão '+fdm(q.pv):'sem previsão')+(q.gl?' · sem faturar '+brk(q.dia)+' por dia':q.cov?' · coberto por reserva':'')+'</span></li>';
-  if(ref==='tw'){const gl=S.open.filter(q=>q.gl).length,aw=S.open.length,disp=FLN?pctf(Math.max(0,(FLN-S.open.filter(q=>q.b).length+S.open.filter(q=>q.b&&q.cov).length)/FLN)):'';
-    ht='<h3>Frota'+(F!=='TODOS'?' · '+(F==='HORIZONTE'?'Horizonte':'Prisma'):'')+'</h3><p class="trpm">'+(FLN?FLN+' titulares · ':'')+aw+' na oficina'+(disp?' · disponibilidade '+disp:'')+' · '+plural(gl,'sem faturar','sem faturar')+'</p><ul>'+ALR.filter(a=>a.s===2).slice(0,6).map(a=>row(a.q)).join('')+'</ul>'}
+  if(ref==='tw'){const gl=S.open.filter(q=>q.gl),aw=S.open.length,disp=FLN?pctf(Math.max(0,(FLN-S.open.filter(q=>q.b).length+S.open.filter(q=>q.b&&q.cov).length)/FLN)):'',red=ALR.filter(a=>a.s===2),amb=new Set(ALR.filter(a=>a.s===1&&a.q.lv<2).map(a=>a.q)).size;
+    const cnt={};S.open.forEach(q=>cnt[q.k]=(cnt[q.k]||0)+1);const stc=Object.keys(ST).filter(k=>cnt[k]).map(k=>'<span class="trchip" style="--c:'+ST[k].c+'">'+E_(ST[k].n)+' '+cnt[k]+'</span>').join('');
+    ht='<h3>Torre de controle · frota'+(F!=='TODOS'?' '+(F==='HORIZONTE'?'Horizonte':'Prisma'):'')+'</h3><p class="trpm">A torre do meio resume a frota inteira. '+(FLN?FLN+' titulares · ':'')+plural(aw,'veículo na oficina','veículos na oficina')+(disp?' · disponibilidade '+disp:'')+'</p>'+(stc?'<div class="trstc">'+stc+'</div>':'')+
+      '<p class="trpm">Receita não faturada: '+(gl.length?brk(S.g)+' por dia · '+plural(gl.length,'veículo sem faturar','veículos sem faturar'):'nenhum veículo sem faturar')+'</p>'+
+      '<h4 class="trh4">'+(red.length?'Alertas vermelhos ('+red.length+'): sem faturar ou devolução atrasada':'Nenhum alerta vermelho agora')+'</h4>'+(red.length?'<ul>'+red.map(a=>row(a.q)).join('')+'</ul>':'')+
+      '<p class="trpf">'+(amb?plural(amb,'veículo tem alerta amarelo','veículos têm alerta amarelo')+' nos pátios. ':'')+(aw>red.length?(red.length?'Os outros '+(aw-red.length)+' estão':'Eles estão')+' nos pátios das oficinas: toque num pátio para ver.':'Toque num pátio para ver os veículos de perto.')+'</p>'}
   else if(ref.k==='pv'){const q=ref.q,A=ALR.filter(a=>a.q===q),mr=live&&q.raw?mrRow(q.v.p):null;
     ht='<h3>'+E_(q.v.p)+'</h3><p class="trpm">'+E_(q.tl)+(q.m?' · '+E_(q.m):'')+' · '+(q.b?(/^BASE\b/i.test(q.b.n)?'':'base ')+E_(q.b.n):'sem base na frota')+' · na '+E_(q.o.n)+'</p><dl><dt>Etapa</dt><dd>'+stInfo(q)+(q.ks?' há '+plural(q.ks,'dia','dias'):'')+'</dd><dt>Processo</dt><dd>'+(q.n!=null?'dia '+q.n:'sem data')+(q.cr<CAR?' · retrabalho, sem faturar desde o 1º dia':' · carência de '+q.cr+' dias')+'</dd><dt>Previsão</dt><dd'+(q.late?' class="r"':'')+'>'+(q.pv?fdm(q.pv)+(q.late?' · atrasada':''):'sem previsão')+'</dd><dt>Receita não faturada</dt><dd'+(q.gl?' class="r"':'')+'>'+(q.gl?brk(q.dia)+' por dia · cerca de '+brk(q.gs)+' até '+(live?'hoje':fdm(T)):q.cov?'coberto por reserva':q.n!=null&&q.n>q.cr&&!q.dia?'sem valor de locação na frota':'dentro da carência')+'</dd></dl>'+(A.length?'<ul style="margin-top:10px">'+A.map(a=>'<li><span class="trchip" style="--c:'+(a.s===2?'#FF3B4E':'#FFB020')+'">'+E_(a.tag)+'</span><span class="s" style="grid-column:2/4">'+E_(a.t.split(' · ').slice(2).join(' · '))+'</span></li>').join('')+'</ul>':'')+(mr?'<button type="button" class="trpgo" data-trgo="'+E_(q.v.id)+'">Abrir na Manutenção</button>':'')}
   else if(ref.k==='b'){const nm=ref.k==='b'&&ref.key==='*'?'Outras bases':ref.n;
     ht='<h3>'+E_(nm)+'</h3><p class="trpm">'+ref.fleet+' titulares · '+ref.away.length+' na oficina · disponibilidade '+pctf(ref.disp)+'</p>'+(ref.sub?'<p class="trpm">'+E_(ref.sub.join(', '))+'</p>':'')+'<ul>'+(ref.away.length?ref.away.map(row).join(''):'<li><span class="s">Todos os veículos da base estão na rua.</span></li>')+'</ul>'}
   else{const n=ref.vs.length,ws=ref.vs.filter(q=>q.n!=null),avg=ws.length?Math.round(ws.reduce((s,q)=>s+q.n,0)/ws.length):0;
     ht='<h3>'+E_(ref.n)+'</h3><p class="trpm">'+(n?plural(n,'veículo','veículos')+(ws.length?' · média de '+avg+' dias':'')+' · '+plural(ref.na,'alerta','alertas'):'Nenhum veículo agora')+'</p><ul>'+ref.vs.map(row).join('')+'</ul>'}
-  pop.innerHTML='<button class="trpx" type="button" aria-label="Fechar">×</button>'+ht+(ref.k!=='pv'&&ht.includes('data-v')?'<p class="trpf">Toque numa placa para ver o veículo de perto.</p>':'');pop.hidden=false;
+  pop.innerHTML='<button class="trpx" type="button" aria-label="Fechar">×</button>'+ht+(ref!=='tw'&&ref.k!=='pv'&&ht.includes('data-v')?'<p class="trpf">Toque numa placa para ver o veículo de perto.</p>':'');pop.hidden=false;
   const pw=pop.offsetWidth,ph=pop.offsetHeight;let x0,x1,yc;
   if(sx!=null){x0=x1=sx;yc=sy}else{let bb=null;if(ref.k==='pv'&&ref.C)bb=ref.C.bb;else if(ref.k==='o'&&ref.poly)bb=bbOf(ref.poly);
     if(bb){x0=bb[0];x1=bb[2];yc=(bb[1]+bb[3])/2}else{const a=ref==='tw'?P(0,0,74):P(ref.lx??ref.x,ref.ly??ref.y,ref.top||10);x0=x1=a[0];yc=a[1]}}
@@ -5604,7 +5611,7 @@ function bind(){
   cv.addEventListener('wheel',e=>{if(!(e.ctrlKey||performance.now()-wheelOk<4000)){const hn=$q('trhint');hn.dataset.on='1';clearTimeout(hintT);hintT=setTimeout(()=>{hn.dataset.on=''},1100);return}e.preventDefault();wheelOk=performance.now();zoomTo(cam.zoom*Math.exp(-e.deltaY*.0015),e.offsetX,e.offsetY)},{passive:false});
   cv.addEventListener('keydown',e=>{const k=e.key;let u=true;if(k==='ArrowLeft')piv(()=>cam.yaw-=.12);else if(k==='ArrowRight')piv(()=>cam.yaw+=.12);else if(k==='ArrowUp')piv(()=>cam.pit=clamp(cam.pit+.05,.4,1.1));else if(k==='ArrowDown')piv(()=>cam.pit=clamp(cam.pit-.05,.4,1.1));else if(k==='+'||k==='=')zoomTo(cam.zoom*1.15,W/2,HH/2);else if(k==='-')zoomTo(cam.zoom/1.15,W/2,HH/2);else if(k==='0')resetCam();else if(k==='Enter')openPop('tw');else u=false;if(u){e.preventDefault();dirtyCam=true;kick()}});
   sc.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!pop.hidden){closePop();cv.focus();e.stopPropagation()}else if(focusO){resetCam();e.stopPropagation()}});
-  pop.addEventListener('click',e=>{if(e.target.closest('.trpx')){closePop();return}const go=e.target.closest('[data-trgo]');if(go){const r=mrRow(go.dataset.trgo);if(r){closePop();try{esGoRow(r)}catch(x){console.warn(x)}}return}const li=e.target.closest('li[data-v]');if(li)goId(li.dataset.v)});
+  pop.addEventListener('click',e=>{if(e.target.closest('.trpx')){closePop();return}const go=e.target.closest('[data-trgo]');if(go){goManut(go.dataset.trgo);return}const li=e.target.closest('li[data-v]');if(li)goId(li.dataset.v)});
   pop.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('li[data-v]')){e.preventDefault();e.target.click()}});
   tk.addEventListener('click',()=>{const a=tkCur&&tkCur.q?tkCur:ALR[0];if(a)goId(a.q.v.id)});
   bBack.addEventListener('click',()=>resetCam());
@@ -5621,6 +5628,12 @@ function bind(){
   new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(canRun())kick()},{threshold:.05}).observe(sc);
   document.addEventListener('visibilitychange',()=>{last=0;if(canRun())kick()});
   if(RM){const re=()=>requestAnimationFrame(t=>{frame(t);hud(false)});['pointerup','pointermove','wheel','keydown'].forEach(ev=>cv.addEventListener(ev,()=>{if(dirtyCam||dirtyState||tween)re()}));setInterval(()=>{if(vis&&!RC)re()},60000)}}
+async function exitFs(){let was=false;if(document.fullscreenElement&&sc.contains(document.fullscreenElement)||document.fullscreenElement===sc){was=true;try{await document.exitFullscreen()}catch(e){}}if(sc.classList.contains('max')){was=true;sc.classList.remove('max')}const b=$q('trbFs');if(b)b.setAttribute('aria-pressed','false');if(was)await new Promise(r=>setTimeout(r,300));return was}
+let BACK=false;
+async function goManut(id){const r=mrRow(id);if(!r)return;closePop();if(ROT){ROT=false;$q('trbRot').setAttribute('aria-pressed','false')}await exitFs();
+  try{history.pushState({torre:1},'');BACK=true}catch(e){}
+  try{esGoRow(r)}catch(x){console.warn(x)}}
+window.addEventListener('popstate',()=>{if(!BACK)return;BACK=false;if(typeof TAB!=='undefined'&&TAB!=='resumo'){TAB='resumo';draw();setTimeout(()=>{const w=document.getElementById('torre');if(w)w.scrollIntoView({block:'start'})},80)}});
 function setRC(v){RC=v;wrap.classList.toggle('rc',v);const b=$q('trrc');b.textContent=v?'Mostrar':'Recolher';b.setAttribute('aria-expanded',String(!v));try{localStorage.setItem('pm_torre_rc',v?'1':'0')}catch(e){}if(v){closePop()}else{requestAnimationFrame(()=>{resize();kick()})}}
 
 /* ---------- montagem ---------- */
@@ -5652,7 +5665,7 @@ function tpl(){const ch=k=>'<span class="trchip" style="--c:'+ST[k].c+'">'+ST[k]
   '<p><span class="sw"><i style="--c:#55D46E"></i><i style="--c:#FF4D5A"></i><i style="--c:#61E4ED"></i></span><b>Cada oficina é um pátio</b> com os veículos parados nela, cada um no seu formato, e a luz embaixo na cor da etapa:<span class="stg">'+ch('DG')+ch('AP')+ch('AV')+ch('MN')+ch('PC')+ch('PR')+'</span><span class="vt">'+vt('trv-cd','Cesto duplo')+vt('trv-cs','Cesto simples')+vt('trv-pk','Picape')+vt('trv-lv','Fiorino')+vt('trv-cr','Carro')+vt('trv-vn','Furgão')+vt('trv-mt','Moto')+'</span></p>'+
   '<p><span class="sw"><i style="--c:#FF3B4E"></i><i style="--c:#FFB020"></i></span><b>Anel vermelho piscando</b> em volta do veículo: está sem faturar. <b>Pilar vermelho</b>: devolução atrasada. <b>Anel âmbar</b>: para de faturar em até 2 dias, sem previsão, orçamento parado há 3 dias ou mais, ou ensaio vencido.</p>'+
   '<p><span class="sw"><i style="--c:#B07CFF"></i><i style="--c:#55D46E"></i><i style="--c:#6BE5EE"></i></span><b>Nas ruas:</b> prancha com luz roxa é translado a caminho da oficina; veículo com luz verde foi entregue hoje e volta para a base. As linhas de luz ligam cada base às oficinas onde estão os veículos dela.</p>'+
-  '<p><b>Toque num pátio</b> e a câmera chega perto; toque num veículo ou numa placa para ver o cartão dele e abrir a linha na Manutenção. O radar varre a cena a cada 7 segundos e o letreiro anuncia os alertas. Vale o filtro de contrato e os filtros do topo.</p>'+
+  '<p><b>A torre do meio</b> é a frota inteira: toque nela para ver os números gerais, os veículos por etapa e os alertas vermelhos. <b>Toque num pátio</b> e a câmera chega perto; toque num veículo ou numa placa para ver o cartão dele e abrir a linha na Manutenção. O radar varre a cena a cada 7 segundos e o letreiro anuncia os alertas. Vale o filtro de contrato e os filtros do topo.</p>'+
   '</div></details><p class="trnote" id="trnote" hidden>Os prédios das bases aparecem quando a base de frota estiver carregada (Atualizar dados → base de frota).</p>'}
 function mount(){if(MNT)return true;wrap=document.getElementById('torre');if(!wrap)return false;
   wrap.innerHTML=tpl();sc=$q('trsc');cv=$q('trcv');ctx=cv.getContext('2d',{alpha:false});pop=$q('trpop');tk=$q('trtick');tkt=$q('trtkt');tkb=$q('trtkb');bBack=$q('trback');rg=$q('trrg');tlb=$q('trtlb');bRep=$q('trbRep');bPl=$q('trbPl');
@@ -5665,6 +5678,7 @@ function rebuildLive(){buildBases();const recs=liveRecs(),del=liveDel();layout(s
 function sig(){let a='';try{a=cur().map(v=>v.p+v.e+v.o+(v.pv||'')+(v.en||'')+(v.orc||'')+(v.ap||'')+(v.pr||'')+(v.sm||'')).join('|')}catch(e){}
   return[a.length,a.slice(0,4000),FL.length,(MR||[]).length,(ENT||[]).length,F,JSON.stringify(GF),TODAY(),Object.keys(RES||{}).length,CAR,EPL?Object.keys(EP||{}).length:-1,window.PMSP?(PMSP.id||'')+(PMSP.cons?'c':''):''].join('§')}
 function upd(){
+  if(MNT&&(typeof TAB==='undefined'||TAB!=='resumo')&&(document.fullscreenElement===sc||sc.classList.contains('max')))exitFs();
   if(typeof TAB==='undefined'||TAB!=='resumo'||ROLE!=='controlador'||document.body.classList.contains('cli'))return;
   if(!mount())return;
   const k=sig();if(k===KEY&&S)return;KEY=k;
