@@ -5224,7 +5224,7 @@ function layout(stats){
   BT=[];HMAX=20;
   BASES.forEach((b,i)=>{const ar=rad(b.a),c=Math.cos(ar),s=Math.sin(ar);b.x=c*RB;b.y=s*RB;b.se=RB-Math.min(Math.abs(c)>.01?(b.pw/2)/Math.abs(c):1e9,Math.abs(s)>.01?(b.ph/2)/Math.abs(s):1e9)+1;b.top=0;
     for(const t of TWS[i]){const h=t.floors*5.4+4.4;b.top=Math.max(b.top,h);HMAX=Math.max(HMAX,h);BT.push({k:'bt',ref:b,list:t.list,x:b.x+t.dx,y:b.y+t.dy,w:t.w,d:t.w,h,floors:t.floors,fh:5.4,gb:2.2,n:t.n,cols:t.cols,gk:t.gk,col:hex('#1A4346'),rim:'rgba(161,238,244,.42)',dim:'#1F4245',groups:[],blink:[]})}});
-  RFAR=RB+mh;RG=RFAR+12;RFIT=RG+2;ALLB=[TW,...BT];dirtyCam=true;gStale=true}
+  RFAR=RB+mh;RG=RFAR+12;RFIT=RG+2;ALLB=[TW,...BT];FIT=null;dirtyCam=true;gStale=true}
 function statsOf(recSets){const st=new Map(),add=n=>{if(!st.has(n))st.set(n,{max:0,angs:[]});return st.get(n)};
   for(const recs of recSets){const c=new Map();for(const q of recs){const e=add(q.on);if(q.b)e.angs.push(q.b.a);if(q.k!=='TR')c.set(q.on,(c.get(q.on)||0)+1)}for(const [n,k] of c)add(n).max=Math.max(add(n).max,k)}
   for(const e of st.values())if(e.angs.length>40)e.angs=e.angs.slice(0,40);return st}
@@ -5339,10 +5339,19 @@ function summary(){const red=ALR.filter(a=>a.s===2).length,gl=S.open.filter(q=>q
 let W=0,HH=0,DPR=1,Q=1,CMP=false,MT=40,MB=64;
 const CAM0={yaw:-.55,pit:.62,zoom:1,px:0,py:0},cam={...CAM0};
 let cs=1,sn=0,cp=1,sp=0,S0=1,CX=0,CY=0;
-function camSetup(){cs=Math.cos(cam.yaw);sn=Math.sin(cam.yaw);cp=Math.cos(cam.pit);sp=Math.sin(cam.pit);
-  const R=RFIT,tt=Math.max(R*sp,RFAR*sp+HMAX*cp,82*cp),top=(CMP?MT:Math.min(MT,56))+40,avH=HH-top-MB;
-  S0=Math.max(.05,Math.min(W*(CMP?.99:.95)/(2*R),avH/(tt+R*sp)))*cam.zoom*(CMP?1.05:1);
-  CX=W/2+cam.px;CY=(top+HH-MB)/2-S0*(R*sp-tt)/2+cam.py}
+/* enquadramento pela geometria real da cena (chão + topo de cada prédio) vista do ângulo inicial. Antes reservava espaço
+   como se o prédio mais alto estivesse no ponto mais distante: a cena ocupava ~40% da largura e mudava muito de tamanho
+   conforme as bases. Calculado uma vez por layout (não muda ao girar, para não "respirar"). */
+let FIT=null;
+function fitUnit(){const c=Math.cos(CAM0.yaw),s=Math.sin(CAM0.yaw),pc=Math.cos(CAM0.pit),ps=Math.sin(CAM0.pit);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  const add=(x,y,z)=>{const xr=x*c-y*s,yv=-((x*s+y*c)*ps+z*pc);if(xr<x0)x0=xr;if(xr>x1)x1=xr;if(yv<y0)y0=yv;if(yv>y1)y1=yv};
+  for(let a=0;a<72;a++){const t=a*Math.PI/36;add(RG*Math.cos(t),RG*Math.sin(t),0)}
+  for(const b of ALLB){if(!b)continue;const w=(b.w||0)/2,d=(b.d||b.w||0)/2,h=b.h||0;add(b.x-w,b.y-d,h);add(b.x+w,b.y-d,h);add(b.x+w,b.y+d,h);add(b.x-w,b.y+d,h)}
+  return{x0,x1,y0,y1}}
+function camSetup(){cs=Math.cos(cam.yaw);sn=Math.sin(cam.yaw);cp=Math.cos(cam.pit);sp=Math.sin(cam.pit);if(!FIT)FIT=fitUnit();
+  const top=CMP?MT+30:Math.min(MT,56)+6,avH=Math.max(60,HH-top-MB);
+  S0=Math.max(.05,Math.min(W*(CMP?.99:.97)/(FIT.x1-FIT.x0),avH/(FIT.y1-FIT.y0)))*cam.zoom*(CMP?1.05:1);
+  CX=W/2-S0*(FIT.x0+FIT.x1)/2+cam.px;CY=top+avH/2-S0*(FIT.y0+FIT.y1)/2+cam.py}
 const P=(x,y,z)=>{const xr=x*cs-y*sn,yr=x*sn+y*cs;return[CX+S0*xr,CY-S0*(yr*sp+z*cp)]};
 const dep=(x,y)=>x*sn+y*cs;
 function toGround(sx,sy){const xr=(sx-CX)/S0,yr=(CY-sy)/(S0*sp);return[xr*cs+yr*sn,-xr*sn+yr*cs]}
