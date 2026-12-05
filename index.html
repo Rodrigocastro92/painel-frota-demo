@@ -5673,7 +5673,8 @@ function mount(){if(MNT)return true;wrap=document.getElementById('torre');if(!wr
   RM=matchMedia('(prefers-reduced-motion: reduce)').matches;COARSE=matchMedia('(pointer: coarse)').matches;
   try{RC=localStorage.getItem('pm_torre_rc')==='1'}catch(e){}wrap.classList.toggle('rc',RC);if(RC){$q('trrc').textContent='Mostrar';$q('trrc').setAttribute('aria-expanded','false')}
   MNT=true;T_START=performance.now();bind();
-  if(!RM){Object.assign(cam,{yaw:CAM0.yaw-.9,pit:.95,zoom:.8});tween={t0:performance.now()+150,dur:1500,from:{...cam},to:{...CAM0}}}
+  /* abre já no enquadramento final: a entrada de longe (zoom .8 + giro em 1,5 s) parecia carregamento lento, ainda mais com a página carregando */
+  Object.assign(cam,CAM0);tween=null;
   return true}
 function rebuildLive(){buildBases();const recs=liveRecs(),del=liveDel();layout(statsOf([recs]));LIVE={t:0,iso:TODAY(),open:recs,ent:[],del,g:recs.reduce((s,q)=>s+(q.gl?q.dia:0),0)};setState(LIVE,'live',performance.now());resize()}
 function sig(){let a='';try{a=cur().map(v=>v.p+v.e+v.o+(v.pv||'')+(v.en||'')+(v.orc||'')+(v.ap||'')+(v.pr||'')+(v.sm||'')).join('|')}catch(e){}
